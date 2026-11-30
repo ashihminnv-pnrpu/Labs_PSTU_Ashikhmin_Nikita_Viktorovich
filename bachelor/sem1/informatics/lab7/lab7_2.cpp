@@ -8,23 +8,18 @@ int sum(int kolvo, ...)
     va_start(args, kolvo);
 
     int S{0};
-    int temp;
+    int x1;
+    int x2;
     
-    for(int i = 0; i < kolvo; i++)
+    x2 = va_arg(args, int);
+    for(int i = 1; i < kolvo; i++)
     {
-        if (i % 2 == 0)
-        {
-            temp = va_arg(args, int);
-        }
-        else
-        {
-            S += temp * va_arg(args, int);
-        }
+        x1 = x2;
+        x2 = va_arg(args, int);
+        S += x1*x2;
+
     }
-    if (kolvo % 2)
-    {
-        S += temp;
-    }
+
     va_end(args);
     return S;
 }
