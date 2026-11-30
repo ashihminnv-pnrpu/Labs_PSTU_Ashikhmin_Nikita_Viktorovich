@@ -7,6 +7,7 @@ int main()
     int n = 10; // Длина массива
     int arr[10] = {};
     srand(2);
+
     for(int i = 0; i < n; ++i)
     {
         arr[i] = rand() % 10;
@@ -21,6 +22,7 @@ int main()
             count_zero++;
         }
     }
+
     cout << endl << count_zero << endl;
     int arr_no_0[count_zero];
     int a{0};
@@ -32,6 +34,7 @@ int main()
             a++;
         }
     }
+
     for(int x : arr_no_0)
     {
         cout << x << ' ';
@@ -48,6 +51,7 @@ int main()
         }
         a++;
     }
+    
     for(int i = 0; i <= a; i++)
     {
         result[i] = arr_no_0[i];
