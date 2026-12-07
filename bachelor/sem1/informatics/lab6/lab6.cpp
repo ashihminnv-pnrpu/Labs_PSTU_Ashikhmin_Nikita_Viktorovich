@@ -25,9 +25,11 @@ int main()
 {
     string line;
     getline(cin, line);
+
     istringstream line_iss(line);
     vector<string> words;
     string word;
+
     while (line_iss >> word)
     {
         words.push_back(word);
@@ -40,4 +42,8 @@ int main()
             cout << x << endl;
         }
     }
+
+    return 0;
 }
+
+
