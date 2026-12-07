@@ -37,7 +37,7 @@ int main()
 
     for(string x : words)
     {
-        if (HasVowels(x))
+        if (!HasVowels(x))
         {
             cout << x << endl;
         }
