@@ -3,7 +3,7 @@
 #include <windows.h>
 using namespace std;
 
-
+// Какой-то ужас, а не лабораторка(
 
 struct oneDirNode
 {
