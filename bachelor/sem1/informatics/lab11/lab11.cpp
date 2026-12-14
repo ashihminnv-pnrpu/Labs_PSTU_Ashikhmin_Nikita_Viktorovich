@@ -1,5 +1,6 @@
 #include <cmath>
 #include <iostream>
+#include <windows.h>
 using namespace std;
 
 
@@ -799,7 +800,10 @@ void clearList(twoDirsList& list)
 
 int main()
 {
-    setlocale(LC_ALL, "Russian");
+    SetConsoleCP(65001);
+    SetConsoleOutputCP(65001);
+
+
 
     int size{0};
     int val{0}, index{0}, target{0}, k{0};
@@ -829,12 +833,12 @@ int main()
     printList(list1);
 
     // Пункт 3: Добавление до и после заданного элемента
-    cout << "\n[Пункт 3] Введите значение элемента, ПЕРЕД которым вставить, и новое значение: ";
+    cout << "\n[Пункт 3] Введите значение элемента, перед которым вставить, и новое значение: ";
     cin >> target >> val;
     insertBefore(list1, target, val);
     printList(list1);
 
-    cout << "Введите значение элемента, ПОСЛЕ которого вставить, и новое значение: ";
+    cout << "Введите значение элемента, после которого вставить, и новое значение: ";
     cin >> target >> val;
     insertAfter(list1, target, val);
     printList(list1);
@@ -886,12 +890,12 @@ int main()
     printList(list2);
 
     // Пункт 3: Добавление до и после заданного элемента
-    cout << "\n[Пункт 3] Введите значение элемента, ПЕРЕД которым вставить, и новое значение: ";
+    cout << "\n[Пункт 3] Введите значение элемента, перед которым вставить, и новое значение: ";
     cin >> target >> val;
     insertBefore(list2, target, val);
     printList(list2);
 
-    cout << "Введите значение элемента, ПОСЛЕ которого вставить, и новое значение: ";
+    cout << "Введите значение элемента, после которого вставить, и новое значение: ";
     cin >> target >> val;
     insertAfter(list2, target, val);
     printList(list2);
