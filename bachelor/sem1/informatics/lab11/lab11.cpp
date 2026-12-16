@@ -1,6 +1,6 @@
 #include <cmath>
 #include <iostream>
-#include <windows.h>
+//#include <windows.h>
 using namespace std;
 
 // Какой-то ужас, а не лабораторка(
@@ -800,8 +800,8 @@ void clearList(twoDirsList& list)
 
 int main()
 {
-    SetConsoleCP(65001);
-    SetConsoleOutputCP(65001);
+    //SetConsoleCP(65001);
+    //SetConsoleOutputCP(65001);
 
 
 
