@@ -675,19 +675,19 @@ int main()
     int size{0};
     int val{0}, index{0}, target{0}, k{0};
 
-    cout << "=== РАБОТА СО СТЕКОМ (LIFO) ===" << endl;
+    cout << "=== Стек ===" << endl;
     cout << "Введите начальный размер стека: ";
     cin >> size;
     Stack st = createStack(size);
     cout << "Исходный стек: ";
     printStructure(st);
 
-    cout << "\n[Пункт 2] Введите значение для добавления в начало (на вершину): ";
+    cout << "\n[Пункт 2] Введите значение для добавления в начало: ";
     cin >> val;
     pushFront(st, val);
     printStructure(st);
 
-    cout << "Введите значение для добавления в конец (на дно): ";
+    cout << "Введите значение для добавления в конец: ";
     cin >> val;
     pushBack(st, val);
     printStructure(st);
@@ -697,12 +697,12 @@ int main()
     insertAt(st, index, val);
     printStructure(st);
 
-    cout << "\n[Пункт 3] Введите значение элемента, ПЕРЕД которым вставить, и новое значение: ";
+    cout << "\n[Пункт 3] Введите значение элемента, перед которым вставить, и новое значение: ";
     cin >> target >> val;
     insertBefore(st, target, val);
     printStructure(st);
 
-    cout << "Введите значение элемента, ПОСЛЕ которого вставить, и новое значение: ";
+    cout << "Введите значение элемента, после которого вставить, и новое значение: ";
     cin >> target >> val;
     insertAfter(st, target, val);
     printStructure(st);
@@ -725,7 +725,7 @@ int main()
     doubleStructure(st);
     printStructure(st);
 
-    cout << "\n\n=== РАБОТА С ОЧЕРЕДЬЮ (FIFO) ===" << endl;
+    cout << "\n\n=== Очередь ===" << endl;
     cout << "Введите начальный размер очереди: ";
     cin >> size;
     Queue q = createQueue(size);
@@ -747,12 +747,12 @@ int main()
     insertAt(q, index, val);
     printStructure(q);
 
-    cout << "\n[Пункт 3] Введите значение элемента, ПЕРЕД которым вставить, и новое значение: ";
+    cout << "\n[Пункт 3] Введите значение элемента, перед которым вставить, и новое значение: ";
     cin >> target >> val;
     insertBefore(q, target, val);
     printStructure(q);
 
-    cout << "Введите значение элемента, ПОСЛЕ которого вставить, и новое значение: ";
+    cout << "Введите значение элемента, после которого вставить, и новое значение: ";
     cin >> target >> val;
     insertAfter(q, target, val);
     printStructure(q);
