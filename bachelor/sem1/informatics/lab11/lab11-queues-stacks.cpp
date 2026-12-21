@@ -20,20 +20,18 @@ struct Queue
     Node* last = nullptr;
 };
 
+bool isEmpty(const Stack& st) { return st.top == nullptr; }
+bool isEmpty(const Queue& q) { return q.first == nullptr; }
+
 void push(Stack& st, int value)
 {
-    Node* newNode = new Node{value, st.top};
-    st.top = newNode;
+    st.top = new Node{value, st.top};
     st.size++;
 }
 
 int pop(Stack& st)
 {
-    if (st.top == nullptr)
-    {
-        return 0;
-    }
-
+    if (isEmpty(st)) return 0;
     Node* toDelete = st.top;
     int val = toDelete->value;
     st.top = st.top->nextElement;
@@ -42,62 +40,35 @@ int pop(Stack& st)
     return val;
 }
 
-bool isEmpty(const Stack& st)
-{
-    return st.top == nullptr;
-}
-
 void enqueue(Queue& q, int value)
 {
     Node* newNode = new Node{value, nullptr};
-
-    if (q.first == nullptr)
-    {
-        q.first = newNode;
-        q.last = newNode;
-        q.size++;
-        return;
-    }
-
-    q.last->nextElement = newNode;
-    q.last = newNode;
+    if (isEmpty(q)) q.first = q.last = newNode;
+    else q.last = q.last->nextElement = newNode;
     q.size++;
 }
 
 int dequeue(Queue& q)
 {
-    if (q.first == nullptr)
-    {
-        return 0;
-    }
-
+    if (isEmpty(q)) return 0;
     Node* toDelete = q.first;
     int val = toDelete->value;
     q.first = q.first->nextElement;
-
-    if (q.first == nullptr)
-    {
-        q.last = nullptr;
-    }
-
+    if (isEmpty(q)) q.last = nullptr;
     delete toDelete;
     q.size--;
     return val;
 }
 
-bool isEmpty(const Queue& q)
+int normalizeIndex(int index, int size)
 {
-    return q.first == nullptr;
+    return index < 0 ? size + index : index;
 }
 
 Stack createStack(int size)
 {
     Stack st;
-    if (size <= 0)
-    {
-        return st;
-    }
-
+    if (size <= 0) return st;
     cout << "Введите элементы стека (от дна к вершине): " << endl;
     for (int i = 0; i < size; i++)
     {
@@ -111,11 +82,7 @@ Stack createStack(int size)
 Queue createQueue(int size)
 {
     Queue q;
-    if (size <= 0)
-    {
-        return q;
-    }
-
+    if (size <= 0) return q;
     cout << "Введите элементы очереди (от начала к концу): " << endl;
     for (int i = 0; i < size; i++)
     {
@@ -126,34 +93,9 @@ Queue createQueue(int size)
     return q;
 }
 
-void pushFront(Stack& st, int value)
-{
-    push(st, value);
-}
-
-void pushBack(Stack& st, int value)
-{
-    Stack temp;
-    while (!isEmpty(st))
-    {
-        push(temp, pop(st));
-    }
-
-    push(st, value);
-
-    while (!isEmpty(temp))
-    {
-        push(st, pop(temp));
-    }
-}
-
 void insertAt(Stack& st, int index, int value)
 {
-    if (index < 0)
-    {
-        index = st.size + index;
-    }
-
+    index = normalizeIndex(index, st.size);
     if (index < 0 || index > st.size)
     {
         cout << "Индекс выходит за пределы стека, вставка отменена" << endl;
@@ -161,42 +103,17 @@ void insertAt(Stack& st, int index, int value)
     }
 
     Stack temp;
-    for (int i = 0; i < index; i++)
-    {
-        push(temp, pop(st));
-    }
-
+    for (int i = 0; i < index; i++) push(temp, pop(st));
     push(st, value);
-
-    while (!isEmpty(temp))
-    {
-        push(st, pop(temp));
-    }
+    while (!isEmpty(temp)) push(st, pop(temp));
 }
 
-void pushFront(Queue& q, int value)
-{
-    int oldSize = q.size;
-    enqueue(q, value);
-
-    for (int i = 0; i < oldSize; i++)
-    {
-        enqueue(q, dequeue(q));
-    }
-}
-
-void pushBack(Queue& q, int value)
-{
-    enqueue(q, value);
-}
+void pushFront(Stack& st, int value) { push(st, value); }
+void pushBack(Stack& st, int value) { insertAt(st, st.size, value); }
 
 void insertAt(Queue& q, int index, int value)
 {
-    if (index < 0)
-    {
-        index = q.size + index;
-    }
-
+    index = normalizeIndex(index, q.size);
     if (index < 0 || index > q.size)
     {
         cout << "Индекс выходит за пределы очереди, вставка отменена" << endl;
@@ -204,20 +121,15 @@ void insertAt(Queue& q, int index, int value)
     }
 
     int oldSize = q.size;
-    for (int i = 0; i < index; i++)
-    {
-        enqueue(q, dequeue(q));
-    }
-
+    for (int i = 0; i < index; i++) enqueue(q, dequeue(q));
     enqueue(q, value);
-
-    for (int i = index; i < oldSize; i++)
-    {
-        enqueue(q, dequeue(q));
-    }
+    for (int i = index; i < oldSize; i++) enqueue(q, dequeue(q));
 }
 
-void insertBefore(Stack& st, int targetValue, int newValue)
+void pushFront(Queue& q, int value) { insertAt(q, 0, value); }
+void pushBack(Queue& q, int value) { enqueue(q, value); }
+
+void insertAround(Stack& st, int targetValue, int newValue, bool after)
 {
     if (isEmpty(st))
     {
@@ -227,70 +139,32 @@ void insertBefore(Stack& st, int targetValue, int newValue)
 
     Stack temp;
     bool found = false;
-
     while (!isEmpty(st))
     {
-        if (st.top->value == targetValue)
+        if (!after && st.top->value == targetValue)
         {
             found = true;
             break;
         }
-        push(temp, pop(st));
-    }
-
-    if (!found)
-    {
-        cout << "Элемент с таким значением не найден" << endl;
-    }
-    else
-    {
-        push(st, newValue);
-    }
-
-    while (!isEmpty(temp))
-    {
-        push(st, pop(temp));
-    }
-}
-
-void insertAfter(Stack& st, int targetValue, int newValue)
-{
-    if (isEmpty(st))
-    {
-        cout << "Стек пуст, вставка отменена" << endl;
-        return;
-    }
-
-    Stack temp;
-    bool found = false;
-
-    while (!isEmpty(st))
-    {
         int current = pop(st);
         push(temp, current);
-        if (current == targetValue)
+        if (after && current == targetValue)
         {
             found = true;
             break;
         }
     }
 
-    if (!found)
-    {
-        cout << "Элемент с таким значением не найден" << endl;
-    }
-    else
-    {
-        push(st, newValue);
-    }
+    if (!found) cout << "Элемент с таким значением не найден" << endl;
+    else push(st, newValue);
 
-    while (!isEmpty(temp))
-    {
-        push(st, pop(temp));
-    }
+    while (!isEmpty(temp)) push(st, pop(temp));
 }
 
-void insertBefore(Queue& q, int targetValue, int newValue)
+void insertBefore(Stack& st, int targetValue, int newValue) { insertAround(st, targetValue, newValue, false); }
+void insertAfter(Stack& st, int targetValue, int newValue) { insertAround(st, targetValue, newValue, true); }
+
+void insertAround(Queue& q, int targetValue, int newValue, bool after)
 {
     if (isEmpty(q))
     {
@@ -300,142 +174,70 @@ void insertBefore(Queue& q, int targetValue, int newValue)
 
     int oldSize = q.size;
     bool found = false;
-
     for (int i = 0; i < oldSize; i++)
     {
         int current = dequeue(q);
-        if (!found && current == targetValue)
+        if (!after && !found && current == targetValue)
         {
             enqueue(q, newValue);
             found = true;
         }
         enqueue(q, current);
-    }
-
-    if (!found)
-    {
-        cout << "Элемент с таким значением не найден" << endl;
-    }
-}
-
-void insertAfter(Queue& q, int targetValue, int newValue)
-{
-    if (isEmpty(q))
-    {
-        cout << "Очередь пуста, вставка отменена" << endl;
-        return;
-    }
-
-    int oldSize = q.size;
-    bool found = false;
-
-    for (int i = 0; i < oldSize; i++)
-    {
-        int current = dequeue(q);
-        enqueue(q, current);
-        if (!found && current == targetValue)
+        if (after && !found && current == targetValue)
         {
             enqueue(q, newValue);
             found = true;
         }
     }
 
-    if (!found)
-    {
-        cout << "Элемент с таким значением не найден" << endl;
-    }
+    if (!found) cout << "Элемент с таким значением не найден" << endl;
 }
 
-void removeAt(Stack& st, int index)
-{
-    if (isEmpty(st))
-    {
-        cout << "Стек пуст, удаление отменено" << endl;
-        return;
-    }
-
-    if (index < 0)
-    {
-        index = st.size + index;
-    }
-
-    if (index < 0 || index >= st.size)
-    {
-        cout << "Индекс выходит за пределы стека" << endl;
-        return;
-    }
-
-    Stack temp;
-    for (int i = 0; i < index; i++)
-    {
-        push(temp, pop(st));
-    }
-
-    pop(st);
-
-    while (!isEmpty(temp))
-    {
-        push(st, pop(temp));
-    }
-}
+void insertBefore(Queue& q, int targetValue, int newValue) { insertAround(q, targetValue, newValue, false); }
+void insertAfter(Queue& q, int targetValue, int newValue) { insertAround(q, targetValue, newValue, true); }
 
 void removeRange(Stack& st, int index, int k)
 {
-    if (index < 0)
-    {
-        index = st.size + index;
-    }
-
+    index = normalizeIndex(index, st.size);
     if (k <= 0 || index < 0 || index + k > st.size)
     {
         cout << "Некорректный индекс или количество элементов для удаления" << endl;
         return;
     }
 
-    for (int i = 0; i < k; i++)
-    {
-        removeAt(st, index);
-    }
+    Stack temp;
+    for (int i = 0; i < index; i++) push(temp, pop(st));
+    for (int i = 0; i < k; i++) pop(st);
+    while (!isEmpty(temp)) push(st, pop(temp));
 }
 
 void insertRange(Stack& st, int index, int k)
 {
-    if (index < 0)
-    {
-        index = st.size + index;
-    }
-
+    index = normalizeIndex(index, st.size);
     if (k <= 0 || index < 0 || index > st.size)
     {
         cout << "Некорректный индекс или количество элементов для вставки" << endl;
         return;
     }
 
+    Stack temp;
+    for (int i = 0; i < index; i++) push(temp, pop(st));
     for (int i = 0; i < k; i++)
     {
         int value{0};
         cout << "Введите значение " << i + 1 << "-го элемента: ";
         cin >> value;
-        insertAt(st, index + i, value);
+        push(temp, value);
     }
+    while (!isEmpty(temp)) push(st, pop(temp));
 }
 
-void removeAt(Queue& q, int index)
+void removeRange(Queue& q, int index, int k)
 {
-    if (isEmpty(q))
+    index = normalizeIndex(index, q.size);
+    if (k <= 0 || index < 0 || index + k > q.size)
     {
-        cout << "Очередь пуста, удаление отменено" << endl;
-        return;
-    }
-
-    if (index < 0)
-    {
-        index = q.size + index;
-    }
-
-    if (index < 0 || index >= q.size)
-    {
-        cout << "Индекс выходит за пределы очереди" << endl;
+        cout << "Некорректный индекс или количество элементов для удаления" << endl;
         return;
     }
 
@@ -443,52 +245,29 @@ void removeAt(Queue& q, int index)
     for (int i = 0; i < oldSize; i++)
     {
         int current = dequeue(q);
-        if (i != index)
-        {
-            enqueue(q, current);
-        }
-    }
-}
-
-void removeRange(Queue& q, int index, int k)
-{
-    if (index < 0)
-    {
-        index = q.size + index;
-    }
-
-    if (k <= 0 || index < 0 || index + k > q.size)
-    {
-        cout << "Некорректный индекс или количество элементов для удаления" << endl;
-        return;
-    }
-
-    for (int i = 0; i < k; i++)
-    {
-        removeAt(q, index);
+        if (i < index || i >= index + k) enqueue(q, current);
     }
 }
 
 void insertRange(Queue& q, int index, int k)
 {
-    if (index < 0)
-    {
-        index = q.size + index;
-    }
-
+    index = normalizeIndex(index, q.size);
     if (k <= 0 || index < 0 || index > q.size)
     {
         cout << "Некорректный индекс или количество элементов для вставки" << endl;
         return;
     }
 
+    int oldSize = q.size;
+    for (int i = 0; i < index; i++) enqueue(q, dequeue(q));
     for (int i = 0; i < k; i++)
     {
         int value{0};
         cout << "Введите значение " << i + 1 << "-го элемента: ";
         cin >> value;
-        insertAt(q, index + i, value);
+        enqueue(q, value);
     }
+    for (int i = index; i < oldSize; i++) enqueue(q, dequeue(q));
 }
 
 void printStructure(Stack& st)
@@ -506,12 +285,7 @@ void printStructure(Stack& st)
         cout << val << " ";
         push(temp, val);
     }
-
-    while (!isEmpty(temp))
-    {
-        push(st, pop(temp));
-    }
-
+    while (!isEmpty(temp)) push(st, pop(temp));
     cout << "(вершина слева, размер: " << st.size << ")" << endl;
 }
 
@@ -530,55 +304,95 @@ void printStructure(Queue& q)
         cout << val << " ";
         enqueue(q, val);
     }
-
     cout << "(начало слева, размер: " << q.size << ")" << endl;
 }
 
+
+void printSortStep(int step, Stack& sorted, Stack& unsorted)
+{
+    cout << "Шаг " << step << ": [ ";
+
+    Stack temp;
+    while (!isEmpty(sorted))
+    {
+        int val = pop(sorted);
+        cout << val << " ";
+        push(temp, val);
+    }
+    while (!isEmpty(temp)) push(sorted, pop(temp));
+
+    cout << "| ";
+
+    while (!isEmpty(unsorted))
+    {
+        int val = pop(unsorted);
+        cout << val << " ";
+        push(temp, val);
+    }
+    while (!isEmpty(temp)) push(unsorted, pop(temp));
+
+    cout << "]" << endl;
+}
+
+
 void insertionSort(Stack& st)
 {
-    if (st.size <= 1)
-    {
-        return;
-    }
+    if (st.size <= 1) return;
 
     Stack sorted;
+    push(sorted, pop(st));
+    int step = 1;
+    printSortStep(step++, sorted, st);
+
     while (!isEmpty(st))
     {
         int current = pop(st);
+        int moved = 0;
+
         while (!isEmpty(sorted) && sorted.top->value < current)
         {
             push(st, pop(sorted));
+            moved++;
         }
         push(sorted, current);
+        for (int i = 0; i < moved; i++) push(sorted, pop(st));
+
+        printSortStep(step++, sorted, st);
     }
 
-    while (!isEmpty(sorted))
-    {
-        push(st, pop(sorted));
-    }
+    while (!isEmpty(sorted)) push(st, pop(sorted));
 }
+
+void printQueueSortStep(int step, Queue& q, int sortedCount)
+{
+    cout << "Шаг " << step << ": [ ";
+    int n = q.size;
+    for (int j = 0; j < n; j++)
+    {
+        if (j == sortedCount) cout << "| ";
+        int val = dequeue(q);
+        cout << val << " ";
+        enqueue(q, val);
+    }
+    if (sortedCount == n) cout << "| ";
+    cout << "]" << endl;
+}
+
 
 void insertionSort(Queue& q)
 {
-    if (q.size <= 1)
-    {
-        return;
-    }
+    if (q.size <= 1) return;
 
     int n = q.size;
+    printQueueSortStep(1, q, 1);
+
     for (int i = 1; i < n; i++)
     {
-        for (int j = 0; j < i; j++)
-        {
-            enqueue(q, dequeue(q));
-        }
+        for (int j = 0; j < i; j++) enqueue(q, dequeue(q));
 
         int key = dequeue(q);
 
-        for (int j = i + 1; j < n; j++)
-        {
-            enqueue(q, dequeue(q));
-        }
+        for (int j = 0; j < n - 1 - i; j++) enqueue(q, dequeue(q));
 
         bool inserted = false;
         for (int j = 0; j < i; j++)
@@ -591,86 +405,51 @@ void insertionSort(Queue& q)
             }
             enqueue(q, val);
         }
+        if (!inserted) enqueue(q, key);
 
-        if (!inserted)
-        {
-            enqueue(q, key);
-        }
+        for (int j = 0; j < n - 1 - i; j++) enqueue(q, dequeue(q));
+
+        printQueueSortStep(i + 1, q, i + 1);
     }
 }
 
+
 void doubleStructure(Stack& st)
 {
-    if (isEmpty(st))
-    {
-        return;
-    }
+    if (isEmpty(st)) return;
 
-    Stack temp;
-    Stack copy;
-
+    Stack temp, copy;
     while (!isEmpty(st))
     {
         int val = pop(st);
         push(temp, val);
         push(copy, val);
     }
-
-    while (!isEmpty(copy))
-    {
-        push(st, pop(copy));
-    }
-
-    while (!isEmpty(temp))
-    {
-        push(st, pop(temp));
-    }
+    while (!isEmpty(copy)) push(st, pop(copy));
+    while (!isEmpty(temp)) push(st, pop(temp));
 }
 
 void doubleStructure(Queue& q)
 {
-    if (isEmpty(q))
-    {
-        return;
-    }
+    if (isEmpty(q)) return;
 
     Queue copy;
     int oldSize = q.size;
-
     for (int i = 0; i < oldSize; i++)
     {
         int val = dequeue(q);
         enqueue(q, val);
         enqueue(copy, val);
     }
-
-    while (!isEmpty(copy))
-    {
-        enqueue(q, dequeue(copy));
-    }
+    while (!isEmpty(copy)) enqueue(q, dequeue(copy));
 }
 
-void clearStructure(Stack& st)
-{
-    while (!isEmpty(st))
-    {
-        pop(st);
-    }
-}
-
-void clearStructure(Queue& q)
-{
-    while (!isEmpty(q))
-    {
-        dequeue(q);
-    }
-}
+void clearStructure(Stack& st) { while (!isEmpty(st)) pop(st); }
+void clearStructure(Queue& q) { while (!isEmpty(q)) dequeue(q); }
 
 int main()
 {
-
-    int size{0};
-    int val{0}, index{0}, target{0}, k{0};
+    int size{0}, val{0}, index{0}, target{0}, k{0};
 
     cout << "=== Стек ===" << endl;
     cout << "Введите начальный размер стека: ";
