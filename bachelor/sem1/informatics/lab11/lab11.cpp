@@ -1,9 +1,6 @@
-#include <cmath>
 #include <iostream>
-//#include <windows.h>
 using namespace std;
 
-// Какой-то ужас, а не лабораторка(
 
 struct oneDirNode
 {
@@ -800,10 +797,6 @@ void clearList(twoDirsList& list)
 
 int main()
 {
-    //SetConsoleCP(65001);
-    //SetConsoleOutputCP(65001);
-
-
 
     int size{0};
     int val{0}, index{0}, target{0}, k{0};

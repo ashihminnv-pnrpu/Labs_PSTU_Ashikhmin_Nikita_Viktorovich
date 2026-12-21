@@ -1,5 +1,4 @@
 #include <iostream>
-//#include <windows.h>
 using namespace std;
 
 struct Node
@@ -669,8 +668,6 @@ void clearStructure(Queue& q)
 
 int main()
 {
-    //SetConsoleCP(1251);
-    //SetConsoleOutputCP(1251);
 
     int size{0};
     int val{0}, index{0}, target{0}, k{0};
